@@ -1,38 +1,31 @@
 import SwiftUI
-import Combine
-
-let service = MockUFCFighterService()
-var cancellables = Set<AnyCancellable>()
 
 struct ContentView: View {
+    @StateObject private var vm = FighterListViewModel()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
-        .onAppear {
-            service.fetchFighters(search: "Na")
-                .sink(
-                    receiveCompletion: { completion in
-                        switch completion {
-                        case .finished:
-                            print("Loaded fighters successfully")
-                        case .failure(let error):
-                            print("Error: \(error)")
-                        }
-                    },
-                    receiveValue: { fighters in
-                        fighters.forEach { fighter in
-                            print("\(fighter.name) – \(fighter.record)")
-                        }
+        NavigationView {
+            VStack {
+                TextField("Search fighters...", text: $vm.searchText)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+
+                Button("Search") {
+                    vm.search()
+                }
+                .padding(.bottom)
+
+                List(vm.fighters, id: \.name) { fighter in
+                    VStack(alignment: .leading) {
+                        Text(fighter.name)
+                            .font(.headline)
+                        Text("\(fighter.record) • \(fighter.fightTeam) • \(fighter.country)")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
                     }
-                )
-                .store(in: &cancellables)
+                }
+            }
+            .navigationTitle("UFC Fighters")
         }
     }
 }
-
-
